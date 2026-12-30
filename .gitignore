@@ -1,0 +1,11 @@
+bin/
+obj/
+*.pdb
+*.user
+*.suo
+.vs/
+~$*
+settings.xml
+session.xml
+*.log
+*.zip
