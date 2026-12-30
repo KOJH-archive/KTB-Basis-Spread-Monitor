@@ -6,6 +6,8 @@
 
 상세 문서는 [개발명세서](docs/DEVELOPMENT_SPEC.md)와 [개인정보 정리 내역](docs/PRIVACY_REVIEW.md)에 있습니다.
 
+컴파일 없이 실행하려면 [Releases](https://github.com/KOJH-archive/KTB-Basis-Spread-Monitor/releases)에서 Windows ZIP을 내려받으세요. [사용법](docs/USER_GUIDE.md)에 실행 환경과 설정 절차를 정리했습니다. ZIP 전체를 해제한 뒤 Excel 템플릿과 Start.cmd를 실행합니다.
+
 ## GitHub 등록 정보
 
 추천 저장소 이름은 `ktb-basis-spread-monitor`입니다.

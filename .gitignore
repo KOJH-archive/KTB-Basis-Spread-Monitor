@@ -9,3 +9,4 @@ settings.xml
 session.xml
 *.log
 *.zip
+dist/
