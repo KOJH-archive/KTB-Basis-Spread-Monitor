@@ -10,3 +10,5 @@ session.xml
 *.log
 *.zip
 dist/
+observations/
+*.csv

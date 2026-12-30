@@ -17,6 +17,7 @@ namespace KtbAlerts {
     Label status,quoteText,rangeText,location;
     ComboBox sound,metric,basisChoice;
     CheckBox session;
+    CheckBox recording;
     TextBox start,end,path;
     NumericUpDown cooldown,duration,stale;
     ListBox events;
@@ -26,6 +27,14 @@ namespace KtbAlerts {
     int generation;
     DateTime received,changed;
     Quote previous;
+    readonly ObservationJournal journal=new ObservationJournal(Path.Combine(Storage.Folder,"observations"));
+    readonly System.Collections.Generic.List<Observation> live=new System.Collections.Generic.List<Observation>();
+    ObservationQuality observationQuality=new ObservationQuality();
+    Observation lastObservation;
+    string recordingSession,lastContract="",sourceId="",recordingFailure;
+    long sequence;
+    Label recordingStatus;
+    IntradayChart chart;
     bool running;
     static DateTime Now {get{return DateTime.UtcNow.AddHours(9);}}
     T Place<T>(T item,int x,int y,int w,int h) where T:Control {
@@ -89,15 +98,21 @@ namespace KtbAlerts {
         ActionButton("설정 저장 및 적용",528,401,190,Save);
         location=Caption("",24,440,694);
         PositionText();
-        Caption("감시 기록",24,482,340,11,true);
+        recording=Place(new CheckBox{Text="관측 CSV 저장",Checked=options.RecordObservations},24,482,150,30);
+        recordingStatus=Caption("감시 시작 후 저장",177,482,200,9);
+        ActionButton("장중 차트 / 기록",383,480,176,OpenChart);
         ActionButton("기록 폴더",594,480,124,OpenFolder);
         events=Place(new ListBox{HorizontalScrollbar=true,IntegralHeight=false,BorderStyle=BorderStyle.FixedSingle},24,522,694,123);
         Caption("조건을 벗어났다가 다시 충족하면 대기시간 후 알립니다. 최소화해도 감시는 계속됩니다.",24,652,697,9);
         watch.Tick+=delegate{
-            if(running && (DateTime.UtcNow-received).TotalSeconds>7) State("Excel 응답 지연 · 알림 보류",true);
+            if(running && (DateTime.UtcNow-received).TotalSeconds>7) {
+                State("Excel 응답 지연 · 알림 보류",true);
+                var sample=Observation.Unavailable("Excel 수신 7초 초과");
+                sample.Quality="TIMEOUT";RecordObservation(sample);
+            }
         };
         watch.Start();
-        FormClosing+=delegate{Stop();if(toast!=null)toast.Close();};
+        FormClosing+=delegate{Stop();journal.Dispose();if(chart!=null)chart.Close();if(toast!=null)toast.Close();};
     }
     void PositionText(){
         location.Text="팝업 위치   "+(options.Left==int.MinValue?"기본 화면 오른쪽 하단":options.Left+", "+options.Top)+"     |     시험 팝업을 원하는 화면으로 끌어 놓으세요.";
@@ -105,6 +120,38 @@ namespace KtbAlerts {
     void OpenFolder(){
         Directory.CreateDirectory(Storage.Folder);
         Process.Start("explorer.exe",Storage.Folder);
+    }
+    void OpenChart(){
+        if(chart==null || chart.IsDisposed)
+            chart=new IntradayChart(journal,delegate{return new System.Collections.Generic.List<Observation>(live);});
+        chart.Show();chart.Activate();
+    }
+    void RecordObservation(Observation sample){
+        sample.SessionId=recordingSession;sample.Id=recordingSession+"-"+(++sequence);
+        sample.SourceId=sourceId;
+        sample.AlertModel=options.ResidualMode?"RP 잔여":"대시보드";
+        if(System.Text.RegularExpressions.Regex.IsMatch(sample.Contract,@"^KTB3F\d{4}$"))lastContract=sample.Contract;
+        else sample.Contract=lastContract;
+        observationQuality.Apply(sample,options);
+        if(!ObservationJournal.Retain(lastObservation,sample))return;
+        lastObservation=sample;
+        if(live.Count>0 && live[live.Count-1].KoreaTime.Date!=sample.KoreaTime.Date)live.Clear();
+        live.Add(sample);
+        if(live.Count>100000)live.RemoveRange(0,live.Count-100000);
+        if(chart!=null && !chart.IsDisposed)chart.Add(sample);
+        if(!options.RecordObservations){recordingStatus.Text="CSV 꺼짐 · 차트만 관측";return;}
+        try{
+            journal.Append(sample);
+            recordingStatus.Text="CSV "+sample.KoreaTime.ToString("HH:mm:ss")+" · "+(sample.IsValid?"정상":"상태");
+            recordingStatus.ForeColor=ink;
+            if(recordingFailure!=null){Note("관측 CSV 저장 복구");recordingFailure=null;}
+        }catch(IOException ex){RecordingError(ex);}
+         catch(UnauthorizedAccessException ex){RecordingError(ex);}
+    }
+    void RecordingError(Exception error){
+        try{journal.Dispose();}catch(IOException){}recordingStatus.Text="CSV 저장 실패";
+        recordingStatus.ForeColor=Color.Maroon;
+        if(recordingFailure!=error.Message){recordingFailure=error.Message;Note("관측 CSV 저장 실패 · "+error.Message);}
     }
     void Browse(){
         using(var picker=new OpenFileDialog{Filter="Excel|*.xlsx;*.xlsm",FileName=path.Text}){
@@ -139,6 +186,8 @@ namespace KtbAlerts {
         options.Cooldown=(int)cooldown.Value;options.Stale=(int)stale.Value;
         options.Duration=(int)duration.Value;options.PriceMode=metric.SelectedIndex==1;
         options.ResidualMode=basisChoice.SelectedIndex==1;
+        options.RecordObservations=recording.Checked;
+        if(!options.RecordObservations)journal.Dispose();
         Persist();return true;
     }
     void Save(){if(Apply())Note("설정을 적용했습니다.");}
@@ -155,6 +204,11 @@ namespace KtbAlerts {
         Popup(new Quote{Contract="3선 예시",Model="단말기",Price=104.18,Fair=104.09,Basis=9,Profit="예시"},"이 팝업을 끌어 위치를 지정하세요",true);
     }
     void Stop(){
+        if(running){
+            var sample=Observation.Unavailable("사용자 감시 중지");
+            sample.Quality="STOPPED";RecordObservation(sample);
+        }
+        journal.Dispose();
         if(feed!=null)feed.Stop();
         generation++;running=false;toggle.Text="감시 시작";
         State("감시 중지",false);quoteText.Text="—";rangeText.Text="";
@@ -164,14 +218,17 @@ namespace KtbAlerts {
         if(!Apply())return;
         if(!File.Exists(path.Text)){State("파일 선택에서 최종 통합문서를 지정하세요.",true);return;}
         int token=++generation;
+        recordingSession=Guid.NewGuid().ToString("N");sequence=0;lastObservation=null;
+        sourceId=Observation.IdentifySource(path.Text);lastContract="";
+        observationQuality=new ObservationQuality();
         previous=null;received=DateTime.UtcNow;running=true;toggle.Text="감시 중지";
         State("Excel 연결 중",false);
-        feed=new ExcelFeed(path.Text,delegate(Quote q,string error){
+        feed=new ExcelFeed(path.Text,delegate(FeedFrame frame){
             var stamp=DateTime.UtcNow;
             try{BeginInvoke(new Action(delegate{
                 if(token!=generation || (DateTime.UtcNow-stamp).TotalSeconds>3)return;
                 received=stamp;
-                try{ProcessQuote(q,error);}catch(Exception e){Stop();State("감시 중지 · "+e.Message,true);}
+                try{RecordObservation(frame.Sample);ProcessQuote(frame.Quote,frame.Error);}catch(Exception e){Stop();State("감시 중지 · "+e.Message,true);}
             }));}catch(InvalidOperationException){}
         },delegate{return options.ResidualMode;});
     }

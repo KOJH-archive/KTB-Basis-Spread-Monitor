@@ -6,7 +6,9 @@ if (-not (Test-Path $compiler)) {
 $output = Join-Path $PSScriptRoot 'bin'
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 $test = Join-Path $output 'CarryTests.exe'
-& $compiler /nologo /codepage:65001 /target:exe "/out:$test" (Join-Path $PSScriptRoot 'src/Engine.cs') (Join-Path $PSScriptRoot 'tests/CarryTests.cs')
+$sources = Get-ChildItem (Join-Path $PSScriptRoot 'src') -Filter '*.cs'
+$checks = Get-ChildItem (Join-Path $PSScriptRoot 'tests') -Filter '*.cs'
+& $compiler /nologo /codepage:65001 /target:exe /main:CarryTests "/out:$test" $sources.FullName $checks.FullName
 if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed.' }
 & $test
 if ($LASTEXITCODE -ne 0) { throw 'Carry tests failed.' }

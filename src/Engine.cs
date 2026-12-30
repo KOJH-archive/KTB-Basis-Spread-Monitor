@@ -9,7 +9,7 @@ namespace KtbAlerts {
     public double[] Thresholds = { 10, -10, 5, 5 };
     public bool[] Enabled = { true, true, true, true };
     public int Cooldown = 60, Duration = 10, Sound = 0, Left = int.MinValue, Top, Stale = 120;
-    public bool PriceMode, ResidualMode, SessionOnly = true;
+    public bool PriceMode, ResidualMode, RecordObservations = true, SessionOnly = true;
     public string Start = "08:45", End = "15:45";
 
     public bool InSession(DateTime now) {

@@ -47,7 +47,8 @@ class CarryTests {
         var serializer=new XmlSerializer(typeof(Options));
         using(var text=new StringReader("<Options><PriceMode>true</PriceMode></Options>")) {
             var legacy=(Options)serializer.Deserialize(text);
-            Check(legacy.PriceMode && !legacy.ResidualMode,"legacy settings migration");
+            Check(legacy.PriceMode && !legacy.ResidualMode && legacy.RecordObservations,"legacy settings migration");
         }
+        ObservationTests.Run();
     }
 }
