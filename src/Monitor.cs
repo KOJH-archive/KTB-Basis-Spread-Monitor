@@ -15,7 +15,7 @@ namespace KtbAlerts {
     readonly History history=Storage.Load<History>("session.xml");
     readonly System.Windows.Forms.Timer watch=new System.Windows.Forms.Timer{Interval=1000};
     Label status,quoteText,rangeText,location;
-    ComboBox sound,metric;
+    ComboBox sound,metric,basisChoice;
     CheckBox session;
     TextBox start,end,path;
     NumericUpDown cooldown,duration,stale;
@@ -65,7 +65,7 @@ namespace KtbAlerts {
         quoteText=Caption("시장가  —      이론가  —      괴리  —",24,123,695,13,true);
         quoteText.ForeColor=teal;
         rangeText=Caption("고저점은 오늘 감시 중 수집한 값으로 계산합니다.",24,155,695);
-        Caption("도달 조건  (틱)",24,197,280,11,true);
+        basisChoice=Choice(24,197,335,new[]{"알림 기준    |    대시보드 선택 괴리","알림 기준    |    RP 잔여 괴리"},options.ResidualMode?1:0);
         metric=Choice(383,197,335,new[]{"장중 변동 기준    |    고평·저평 괴리","장중 변동 기준    |    선물 시장가"},options.PriceMode?1:0);
         var names=new[]{"고평 이상 (+)","저평 이하 (−)","당일 저점 대비 상승","당일 고점 대비 하락"};
         for(int i=0;i<4;i++){
@@ -138,6 +138,7 @@ namespace KtbAlerts {
         options.FileName=path.Text;options.Sound=sound.SelectedIndex;
         options.Cooldown=(int)cooldown.Value;options.Stale=(int)stale.Value;
         options.Duration=(int)duration.Value;options.PriceMode=metric.SelectedIndex==1;
+        options.ResidualMode=basisChoice.SelectedIndex==1;
         Persist();return true;
     }
     void Save(){if(Apply())Note("설정을 적용했습니다.");}
@@ -172,10 +173,11 @@ namespace KtbAlerts {
                 received=stamp;
                 try{ProcessQuote(q,error);}catch(Exception e){Stop();State("감시 중지 · "+e.Message,true);}
             }));}catch(InvalidOperationException){}
-        });
+        },delegate{return options.ResidualMode;});
     }
     void ProcessQuote(Quote q,string error){
         if(error!=null){State(error,true);return;}
+        if(options.ResidualMode!=(q.Model=="RP 잔여"))return;
         var now=Now;
         if(previous==null || previous.Price!=q.Price || previous.Fair!=q.Fair ||
            previous.Model!=q.Model || previous.Contract!=q.Contract)changed=now;

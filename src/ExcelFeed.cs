@@ -13,10 +13,11 @@ namespace KtbAlerts {
     [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h,uint id,ref Guid iid,[MarshalAs(UnmanagedType.IDispatch)]out object result);
     readonly string file;
     readonly Action<Quote,string> report;
+    readonly Func<bool> residual;
     volatile bool done;
     dynamic sheet;
-    public ExcelFeed(string file,Action<Quote,string> report) {
-        this.file=file; this.report=report;
+    public ExcelFeed(string file,Action<Quote,string> report,Func<bool> residual=null) {
+        this.file=file; this.report=report; this.residual=residual??(()=>false);
         var worker=new Thread(Run){IsBackground=true};
         worker.SetApartmentState(ApartmentState.STA);
         worker.Start();
@@ -69,10 +70,10 @@ namespace KtbAlerts {
                 }
                 if((int)sheet.Application.Calculation==-4135)throw new Exception("감시 보류 · Excel 수동 계산 모드");
                 if((int)sheet.Application.CalculationState==1)throw new Exception("Excel 계산 중");
-                dynamic range=sheet.Range["C12:J16"];
+                dynamic range=sheet.Range["C12:L35"];
                 object[,] values;
                 try{values=(object[,])range.Value2;}finally{Marshal.ReleaseComObject(range);}
-                report(Quote.Read(values),null);
+                report(Quote.Read(values,residual()),null);
             }catch(COMException){sheet=null;report(null,"Excel 응답 대기 · 편집 또는 연결 상태 확인");}
              catch(Exception ex){report(null,ex.Message);}
             Thread.Sleep(sheet==null?2400:1000);

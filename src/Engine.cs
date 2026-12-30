@@ -9,7 +9,7 @@ namespace KtbAlerts {
     public double[] Thresholds = { 10, -10, 5, 5 };
     public bool[] Enabled = { true, true, true, true };
     public int Cooldown = 60, Duration = 10, Sound = 0, Left = int.MinValue, Top, Stale = 120;
-    public bool PriceMode, SessionOnly = true;
+    public bool PriceMode, ResidualMode, SessionOnly = true;
     public string Start = "08:45", End = "15:45";
 
     public bool InSession(DateTime now) {
@@ -38,12 +38,13 @@ namespace KtbAlerts {
  public class Quote {
     public double Price, Fair, Basis;
     public string Contract, Model, Profit;
-    public static Quote Read(object[,] data) {
-        // Dashboard!C12:J16, Excel SAFEARRAY is one based.
+    public static Quote Read(object[,] data, bool residual = false) {
+        // Dashboard!C12:L35, Excel SAFEARRAY is one based.
         string contract=Convert.ToString(data[4,1]);
         string model=Convert.ToString(data[5,1]);
         if(Convert.ToString(data[1,5])!="정상" || !System.Text.RegularExpressions.Regex.IsMatch(contract,@"^KTB3F\d{4}$"))
             throw new Exception("근월물 확인 필요 · Dashboard G12");
+        if(residual) return ReadResidual(data, contract);
         if(model!="단말기" && model!="RP 자체") throw new Exception("이론가 선택 확인 · C16");
         if(!(data[4,3] is double) || !(data[4,4] is double) || !(data[4,5] is double))
             throw new Exception("시세 대기 · E15 / F15 / G15");
@@ -55,6 +56,24 @@ namespace KtbAlerts {
         if(!(selected is double) || Math.Abs((double)selected-q.Fair)>0.000001)
             throw new Exception("선택한 이론가 재계산 대기");
         return q;
+    }
+    static Quote ReadResidual(object[,] data,string contract) {
+        if(data.GetLength(0)<24 || data.GetLength(1)<8 ||
+           !(data[4,4] is double) || !(data[21,1] is double) ||
+           !(data[21,4] is double) || !(data[21,6] is double) ||
+           !(data[21,8] is double) || !(data[24,1] is double))
+            throw new Exception("잔여 괴리 대기 · v0.2.0 템플릿 C32:J35 확인");
+        double price=(double)data[4,4],spot=(double)data[21,1],
+            carry=(double)data[21,4],fair=(double)data[21,6],
+            basis=(double)data[21,8],total=(double)data[24,1];
+        if(!(price>0 && spot>0 && fair>0 &&
+             Math.Abs((price-fair)*100-basis)<0.00001 &&
+             Math.Abs((fair-spot)*100-carry)<0.00001 &&
+             Math.Abs((price-spot)*100-total)<0.00001 &&
+             Math.Abs(total-carry-basis)<0.00001))
+            throw new Exception("캐리 분해 재계산 대기");
+        return new Quote {Contract=contract,Model="RP 잔여",Price=price,Fair=fair,Basis=basis,
+            Profit=data[24,8] is double ? ((double)data[24,8]).ToString("+#,##0;-#,##0;0")+"원" : "확인 필요"};
     }
  }
  public class Session {
