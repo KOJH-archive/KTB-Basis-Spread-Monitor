@@ -59,3 +59,13 @@
 - 연구 모듈 34 + 기존 C# 32 + 기존 연구 엔진 127 = 193개 통과. Windows 빌드 성공. git diff --check에서 기존 줄바꿈 변환 경고만 확인. 실제 주문 및 실측 성과 검증 범위는 이전과 같다.
 
 [실행법과 가정](OPERATIONS.md)
+
+## 단일 브랜치 배포 검증 (2027-01-01)
+
+커밋 17c3a60부터 Lab 실행에 필요한 6개 모듈의 계산 루틴을 lab/engine에 포함한다. 이전 기록의 외부 체크아웃과 127개 검사는 과거 비교 자료다. 현재 이 브랜치의 독립 검사 범위는 Python 36개와 C# 32개다.
+
+- 같은 Windows x64 PC에서 한글과 공백이 포함된 경로에 git clone --no-local --single-branch로 복제했다. 최초 실행 전에 .ktb-runtime, .venv, 이웃 curve-reference 폴더가 없는지 검사하고 PATH를 Windows 시스템 경로로 제한하고 PYTHONPATH를 비웠다.
+- Start-Lab.bat preview로 첫 설치, SHA-256 대조, 패키지 import와 2회 관측 갱신을 실행했다. monitor.html 및 snapshot.html 생성을 확인했다. 기본 실행 시 첫 파일 생성 이후 한 번만 브라우저 열기를 요청하는 동작은 OS 호출을 대체해 테스트했다.
+- 동일 복제본에서 Start-Lab.bat test가 68개 검사를 통과하고 KTB_Alerts.exe를 빌드했다. scenario로 비교 Excel을 생성하고 setup 재실행 시 설치된 Python을 재사용했다.
+- 두 번째 새 복제본에 다운로드 캐시 4개만 복사한 뒤 네트워크 제한 환경에서 Start-Lab.bat demo로 설치와 합성 실행을 확인했다.
+- 다른 물리 PC의 보안 정책, 기본 브라우저 연결, Excel 및 실제 단말 연동은 검증 대상에 포함하지 않았다.
