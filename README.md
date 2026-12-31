@@ -1,5 +1,7 @@
 # KTB Basis & Spread Monitor
 
+**[KTB Quant Trading Lab 2.0 상세 개발 명세서](docs/QUANT_LAB_2_SPEC.md)** · [설치 및 실행](docs/LAB.md) · [운영 화면 및 검증](docs/OPERATIONS.md)
+
 국채선물 RP 이론가, 현물 BPV, 커브 스프레드 및 실시간 알림을 결합한 Windows 트레이딩 분석 도구
 
 공개 배포용 템플릿은 [templates/KTB_Example.xlsx](templates/KTB_Example.xlsx)입니다. 포지션은 예제 값으로 교체했으며, 모든 저장 계산 결과와 RTD 시세 캐시를 비웠습니다. Excel에서 열어 재계산한 뒤 사용하세요.
@@ -106,3 +108,11 @@ v0.2.0부터 Dashboard C32/F32/H32/J32에서 현물 환산가, 캐리 효과, RP
 ## 공개 저장소 준비
 
 이 배포본은 실제 포지션을 예제 값으로 교체하고 사용자 경로와 시세 캐시를 제거했습니다. CheckExpert 공급 파일과 라이브러리의 재배포 권한은 별도로 확인해야 합니다. 소스는 저장소의 기존 MIT 라이선스를 따릅니다.
+
+## KTB Quant Trading Lab 2.0 연구 모드
+
+[설치와 실행](docs/LAB.md) · [검사 결과 및 미완료 항목](docs/REPO_AUDIT.md) · [데이터 사전](docs/DATA_DICTIONARY.md) · [일별 입력 양식](templates/daily.xlsx)
+
+기존 Windows 모니터와 별도로 실행합니다. 실제 시장 검증 상태는 LIVE_UNVERIFIED / NOT_BACKTESTED입니다.
+
+[자동 갱신 화면·모의 체결 한도·수급 및 국면별 전략 비교](docs/OPERATIONS.md)

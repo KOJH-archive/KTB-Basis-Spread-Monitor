@@ -12,3 +12,12 @@ session.xml
 dist/
 observations/
 *.csv
+
+__pycache__/
+data/
+*.sqlite*
+*.xlsx
+!templates/KTB_Example.xlsx
+!templates/daily.xlsx
+.env
+.venv/
