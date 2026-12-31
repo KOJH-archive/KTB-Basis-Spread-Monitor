@@ -5,7 +5,7 @@ import json
 import csv
 import sqlite3
 import time
-from basis_engine import KST
+from lab.engine.basis_engine import KST
 from lab.bridge import observe
 from lab.journal import sync
 
@@ -78,7 +78,7 @@ setTimeout(()=>location.reload(),{interval*1000});
 </script></html>"""
 
 
-def watch(db,journal,calendar_path,report_path,output,interval=3,cycles=None,clock=None):
+def watch(db,journal,calendar_path,report_path,output,interval=3,cycles=None,clock=None,on_ready=None):
     if not 1<=interval<=60 or (cycles is not None and cycles<1):
         raise ValueError("interval 1..60; cycles >= 1")
     cached = None
@@ -96,6 +96,9 @@ def watch(db,journal,calendar_path,report_path,output,interval=3,cycles=None,clo
         tmp = output.with_suffix(".html.tmp")
         tmp.write_text(page(state,now,interval,clock is not None),"utf-8")
         tmp.replace(output)
+        if on_ready is not None:
+            on_ready(output)
+            on_ready = None
         if cycles is not None:
             cycles -= 1
             if not cycles:
@@ -103,7 +106,7 @@ def watch(db,journal,calendar_path,report_path,output,interval=3,cycles=None,clo
         time.sleep(interval)
 
 
-def preview(folder,interval=3,cycles=None):
+def preview(folder,interval=3,cycles=None,on_ready=None):
     """Display alternating fixture states in an isolated local directory."""
     from contextlib import closing
     from datetime import timedelta
@@ -137,7 +140,7 @@ def preview(folder,interval=3,cycles=None):
             f.write(f"1,{stamp},{stamp},fixture-{stamp},s,SYNTHETIC,S3,A,B,VALID,,{price},100,0,100,0,100,{t.second%2},,,,,,\n")
         return t
     with closing(database(folder)) as db:
-        state = watch(db,j,c,r,folder/"monitor.html",interval,cycles,clock)
+        state = watch(db,j,c,r,folder/"monitor.html",interval,cycles,clock,on_ready)
         static = page(state,t,interval,True).split("<script>")[0]+"</html>"
         static = static.replace(f"{interval}초 갱신","정적 예시")
         (folder/"snapshot.html").write_text(static,"utf-8")
@@ -147,7 +150,7 @@ def preview(folder,interval=3,cycles=None):
 def history(folder,path,interval=3,cycles=1):
     """Display daily observations only. Never create journal events or submit tickets."""
     from lab.daily import fit
-    from basis_engine import day,n
+    from lab.engine.basis_engine import day,n
     if not 1<=interval<=60 or cycles<1:
         raise ValueError("invalid interval or cycles")
     with path.open(encoding="utf-8-sig",newline="") as stream:

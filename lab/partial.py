@@ -2,8 +2,8 @@
 import json
 import math
 from types import SimpleNamespace
-from basis_engine import dt,n,MULT
-from curve_lab.execution import fill_price
+from lab.engine.basis_engine import dt,n,MULT
+from lab.engine.execution import fill_price
 from lab.daily import digest
 from lab.paper import check
 from lab.limits import reassess

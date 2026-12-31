@@ -149,6 +149,18 @@ class Operations(unittest.TestCase):
         self.assertIn("location.reload",(p/"monitor.html").read_text("utf8"))
         self.assertNotIn("location.reload",(p/"snapshot.html").read_text("utf8"))
 
+    def test_double_click_entry(self):
+        from lab.launch import main
+        from lab.monitor import preview
+        def short_run(folder,on_ready):
+            return preview(self.root/folder,1,2,on_ready=on_ready)
+        def check_page(path):
+            self.assertIn("location.reload",Path(path).read_text("utf8"))
+        with patch("lab.launch.preview",short_run), patch("lab.monitor.time.sleep"), \
+                patch("lab.launch.os.startfile",side_effect=check_page,create=True) as opened:
+            main()
+        opened.assert_called_once()
+
     def test_daily_history(self):
         import csv
         import numpy as np

@@ -4,8 +4,8 @@ import hashlib
 import json
 
 import numpy as np
-from basis_engine import MULT, dt, n, day
-from curve_lab.models import pca, ar1, empirical_beta
+from lab.engine.basis_engine import MULT, dt, n, day
+from lab.engine.models import pca, ar1, empirical_beta
 from lab.risk import proxy_dv01
 from lab.store import asof, master
 from lab.research import overlays

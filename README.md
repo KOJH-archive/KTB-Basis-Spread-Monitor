@@ -1,5 +1,19 @@
 # KTB Basis & Spread Monitor
 
+## KTB Quant Trading Lab 2.0 시작하기
+
+Windows 10/11 x64에서 이 브랜치의 ZIP을 풀고 **Start-Lab.bat**을 더블클릭하세요. 첫 실행은 인터넷으로 Python과 필수 패키지를 프로젝트 안에 설치하고 기본 브라우저에서 합성 시연을 엽니다. 이후에는 설치본을 재사용합니다. 종료는 콘솔에서 Ctrl+C입니다.
+
+별도 연구 저장소, 시스템 Python, 관리자 권한은 필요하지 않습니다. 시연은 Excel 없이 실행됩니다. 실제 Excel·CheckExpert 관측은 아래의 기존 모니터를 사용하세요.
+
+| 배치 명령 | 동작 |
+|---|---|
+| `Start-Lab.bat` | 자동 설치 및 시연 화면 열기 |
+| `Start-Lab.bat setup` | 설치와 버전 확인만 수행 |
+| `Start-Lab.bat test` | Python·C# 검사 및 Windows 모니터 빌드 |
+| `Start-Lab.bat scenario data\study01` | 7개 전략의 합성 비교 Excel 생성 |
+| `Start-Lab.bat kit data\inputs01` | 실제 자료 준비용 빈 양식 생성 |
+
 **[KTB Quant Trading Lab 2.0 상세 개발 명세서](docs/QUANT_LAB_2_SPEC.md)** · [설치 및 실행](docs/LAB.md) · [운영 화면 및 검증](docs/OPERATIONS.md)
 
 국채선물 RP 이론가, 현물 BPV, 커브 스프레드 및 실시간 알림을 결합한 Windows 트레이딩 분석 도구

@@ -21,3 +21,4 @@ data/
 !templates/daily.xlsx
 .env
 .venv/
+.ktb-runtime/

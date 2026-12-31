@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 import openpyxl
-from basis_engine import day, dt, n
+from lab.engine.basis_engine import day, dt, n
 
 SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text("utf-8-sig"))
 KEYS = dict(zip(SCHEMA, ("trade_date tenor_years", "trade_date session product contract_code",

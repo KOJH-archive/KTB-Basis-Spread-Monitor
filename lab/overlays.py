@@ -1,6 +1,6 @@
 """Frozen research rules. Only available contract-level DAY data are eligible."""
 import numpy as np
-from basis_engine import dt
+from lab.engine.basis_engine import dt
 from lab.store import asof
 
 VARIANTS = ("flow","flow_filter","regime","combined")

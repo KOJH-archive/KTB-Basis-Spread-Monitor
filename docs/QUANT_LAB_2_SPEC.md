@@ -20,22 +20,17 @@
 
 ## 2. 설치 및 재현 기준
 
-Windows PowerShell에서 아래 순서로 설치한다. 연구 모듈은 별도 저장소의 파일을 직접 import하므로 두 폴더를 같은 상위 디렉터리에 둔다. 같은 이름의 기존 폴더가 있다면 새 상위 폴더를 사용한다.
+Windows x64에서 브랜치 하나만 내려받는다. Git이 없는 PC는 해당 브랜치 ZIP을 풀고 Start-Lab.bat을 더블클릭한다.
 
-```powershell
-git clone --branch feature/ktb-quant-trading-lab-2.0 https://github.com/KOJH-archive/KTB-Basis-Spread-Monitor.git
-git clone --branch research/ktb-microstructure-desk https://github.com/KOJH-archive/ktb_rtd_monitor-Extended-.git curve-reference
-git -C curve-reference checkout --detach 2490ca2da2401ee7d4178bff3136bd0596185f28
+~~~powershell
+git clone --single-branch --branch feature/ktb-quant-trading-lab-2.0 https://github.com/KOJH-archive/KTB-Basis-Spread-Monitor.git
 Set-Location KTB-Basis-Spread-Monitor
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lab.txt
-.\build.ps1
-.\Run-Lab.ps1 demo data\demo01
-.\Run-Lab.ps1 scenario data\study01
-.\Run-Lab.ps1 preview data\screen01 --interval 3 --cycles 4
-```
+.\Start-Lab.bat
+~~~
 
-검증 환경은 Python 3.12.14, NumPy 2.3.5, openpyxl 3.1.5이다. C# 빌드는 Windows .NET Framework 컴파일러를 사용한다. Python 명령은 .venv, 로컬 번들 런타임, PATH 순서로 찾는다. 합성 생성 명령은 매번 새 디렉터리를 요구한다. 기존 연구 엔진 12개 전략과 2.0의 7개 비교 전략은 서로 다른 실행 모드다.
+Start-Lab.bat → Run-Lab.ps1 → Setup-Lab.ps1 → lab.launch 순서로 실행한다. 기본 시연은 첫 화면을 완전히 쓴 다음 브라우저를 한 번만 연다. 명령 인자를 주면 해당 CLI를 실행한다. 별도 저장소의 계산 함수 6개 모듈은 [lab/engine](../lab/engine/README.md)에 통합했다. 기존 독립 연구 앱 전체 및 그 테스트는 배포 대상에서 제외했다.
+
+전용 런타임은 CPython 3.13.12 x64, NumPy 2.3.5, openpyxl 3.1.5, et_xmlfile 2.0.0이다. [배포 목록](../runtime-lock.json)에 다운로드 주소와 SHA-256을 고정했다. 설치 전 파일 검증과 임시 디렉터리 import 검사 후 런타임을 활성화한다. 첫 설치, 오프라인 캐시와 복구 절차는 [실행 매뉴얼](LAB.md)을 따른다.
 
 ## 3. 구성과 데이터 흐름
 
@@ -148,17 +143,13 @@ watch는 기본 3초, 설정 범위 1~60초다. 파일 경로 대신 폴더를 �
 | 항목 | 확인 결과 |
 |---|---|
 | 기존 Windows | 빌드 성공, C# 검사 32개 통과 |
-| 별도 연구 저장소 | 127개 통과 |
-| 신규 Lab | 35개 통과. 입력·시점·롤·평가·재시작·한도·화면·이력 포함 |
+| 통합 Lab | 36개 검사. 입력·시점·롤·평가·재시작·한도·화면·이력·브라우저 실행 요청 포함 |
 | 합성 일별 연구 | 380개 관측일에서 검증 66일, 제외 1일, 최종 60일. 전략 7개 별도 계산 |
 | 브라우저 | 실제 과거 일별 8개 관측 재생과 중단 후 값 숨김, 합성 갱신 및 유효 세션 부재 차단 확인 |
 | 미검증 | 실제 Excel RTD 세션, 공급자 시각·실행 호가, 공식 최종결제, 실측 비용·한도, 실제 전략·체결 성과 |
 
 ```powershell
-.\test.ps1
-.\.venv\Scripts\python.exe -m unittest lab.test_lab lab.test_acceptance lab.test_operations
-.\.venv\Scripts\python.exe -m unittest discover -s ..\curve-reference
-.\.venv\Scripts\python.exe -m lab.benchmark
+.\Start-Lab.bat test
 ```
 
 수용 결과는 해당 개발 환경에서 수행한 기록이다. 현장 검증은 원본 보존과 단일 수집기 확인, 단절·재연결·월물 변경 대조, 거래일과 공표시각 증빙, 비용·한도 확인, 미사용 기간 평가 순서로 진행한다. [실행 매뉴얼](LAB.md), [운영 화면 및 전략 비교](OPERATIONS.md), [데이터 사전](DATA_DICTIONARY.md)에 세부 명령과 입력 예시를 제공한다.

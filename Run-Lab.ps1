@@ -1,17 +1,22 @@
 $ErrorActionPreference = 'Stop'
-$runtime = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
-$venv = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
-if (Test-Path -LiteralPath $venv) {
-    $runtime = $venv
-} elseif (-not (Test-Path -LiteralPath $runtime)) {
-    $runtime = (Get-Command python.exe -ErrorAction Stop).Source
-}
-if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '..\curve-reference\curve_lab\models.py'))) {
-    throw 'Missing curve-reference. See docs/LAB.md'
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1"
 }
 Push-Location $PSScriptRoot
 try {
-    & $runtime -m lab @args
+    $runtime = & (Join-Path $PSScriptRoot 'Setup-Lab.ps1')
+    if ($args.Count -eq 0) {
+        & $runtime -m lab.launch
+    } elseif ($args[0] -eq 'setup') {
+        & $runtime -c 'import lab.daily, numpy, openpyxl, sys; print(sys.executable, sys.version, numpy.__version__, openpyxl.__version__)'
+    } elseif ($args[0] -eq 'test') {
+        & $runtime -m unittest lab.test_lab lab.test_acceptance lab.test_operations
+        if ($LASTEXITCODE -ne 0) { throw "Python tests failed: $LASTEXITCODE" }
+        & (Join-Path $PSScriptRoot 'test.ps1')
+        & (Join-Path $PSScriptRoot 'build.ps1')
+    } else {
+        & $runtime -m lab @args
+    }
     if ($LASTEXITCODE -ne 0) { throw "Lab exited with code $LASTEXITCODE" }
 } finally {
     Pop-Location

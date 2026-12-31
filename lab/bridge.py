@@ -1,6 +1,6 @@
 """Attach persisted monitor observations to a frozen daily model. Observation only."""
 import csv
-from basis_engine import dt,n
+from lab.engine.basis_engine import dt,n
 from lab.daily import digest
 from lab.quality import session_at
 from lab.journal import HEADER

@@ -1,8 +1,8 @@
 """Non-trading diagnostics. Never label reference observations as fills."""
 import numpy as np
-from basis_engine import dt, n, KST
-from curve_lab.models import butterfly_weights, nelson_siegel
-from curve_lab.advanced import kalman_beta
+from lab.engine.basis_engine import dt, n, KST
+from lab.engine.models import butterfly_weights, nelson_siegel
+from lab.engine.advanced import kalman_beta
 
 
 def overlays(train,current):
@@ -56,7 +56,7 @@ def relative_value(db,date,contract,version,capital,reinvest):
     """Research proxy only. Explicit per-bond funding and point-in-time composition."""
     from lab.store import asof,master
     from lab.risk import carry
-    from basis_engine import day,yield_from_dirty,standard_price
+    from lab.engine.basis_engine import day,yield_from_dirty,standard_price
     when = date+"T18:00+09:00"
 
     def one(values):

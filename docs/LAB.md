@@ -1,28 +1,29 @@
 # Windows 연구 모드
 
-현재 PC에서는 저장소 폴더의 PowerShell에서 실행한다. demo와 templates는 매번 새 출력 폴더명을 쓴다.
+## Windows x64 한 번에 실행하기
 
-```powershell
-.\Run-Lab.ps1 demo data\example01
-.\Run-Lab.ps1 templates data\inputs
-```
+1. GitHub에서 feature/ktb-quant-trading-lab-2.0 브랜치를 선택하고 Code → Download ZIP을 누른다. 쓰기 가능한 폴더에 ZIP을 완전히 푼다. Git을 사용하는 경우 [명세서](QUANT_LAB_2_SPEC.md)의 단일 clone 명령을 사용한다.
+2. **Start-Lab.bat**을 더블클릭한다. 첫 실행에만 인터넷이 필요하다. 설치 후 기본 브라우저에서 3초마다 갱신되는 합성 화면이 열린다. 콘솔에 출력된 monitor.html을 직접 열어도 된다. 종료는 Ctrl+C다.
+3. 새 실행마다 data 아래에 새 시연 폴더가 생긴다. demo, scenario, kit, preview의 출력은 기존 폴더와 겹치지 않게 지정한다. 실제 자료는 별도 --store를 쓴다.
 
-demo가 만드는 review.xlsx, report.json, daily.json, lab.sqlite는 합성 전용이다. 실제 연구 DB와 섞지 않는다. 기존 Excel과 별도다.
+배치 파일은 Windows PowerShell 5.1에서 Setup-Lab.ps1을 통해 공식 Python 임베디드 배포본과 NumPy, openpyxl, et_xmlfile을 설치한다. 관리자 권한과 전역 PATH 변경은 필요 없다. Python 경로는 .ktb-runtime 내부의 잠금 파일 해시별 폴더다. 저장소에 포함한 [계산 엔진](../lab/engine/README.md)은 외부 저장소에 접근하지 않는다.
 
-## 새 PC 설치
+~~~powershell
+.\Start-Lab.bat setup
+.\Start-Lab.bat test
+.\Start-Lab.bat demo data\demo01
+.\Start-Lab.bat scenario data\study01
+.\Start-Lab.bat preview data\screen01 --interval 3 --cycles 4
+~~~
 
-저장소 폴더에서 다음 명령으로 독립 연구 모듈을 옆에 설치한다. Python 3.12.14, NumPy 2.3.5, openpyxl 3.1.5로 확인했다. 사내망에서는 승인된 패키지와 해당 커밋의 오프라인 사본을 사용한다.
+아래 Run-Lab.ps1 예시는 Start-Lab.bat으로 바꾸어 실행할 수 있다. test에는 .NET Framework의 C# 컴파일러가 필요하다. 기존 Start_Monitor.bat은 Excel과 RTD용이다. 실제 단말과 권한은 따로 준비한다.
 
-```powershell
-git clone --branch research/ktb-microstructure-desk https://github.com/KOJH-archive/ktb_rtd_monitor-Extended-.git ..\curve-reference
-git -C ..\curve-reference checkout --detach 2490ca2da2401ee7d4178bff3136bd0596185f28
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lab.txt
-.\.venv\Scripts\python.exe -m unittest lab.test_lab lab.test_acceptance lab.test_operations
-.\.venv\Scripts\python.exe -m unittest discover -s ..\curve-reference
-.\test.ps1
-.\build.ps1
-```
+### 네트워크 제한 환경과 복구
+
+- 다운로드 도메인은 www.python.org와 files.pythonhosted.org다. 인터넷을 쓸 수 없는 PC에서는 동일 버전으로 설치한 PC에서 .ktb-runtime\downloads의 파일 4개를 복사해 같은 상대 경로에 둔 다음 배치를 실행한다. runtime-lock.json의 파일별 SHA-256과 일치해야 한다.
+- 해시 불일치 또는 다운로드 실패 시 설치를 중단한다. 승인된 파일이나 네트워크 상태를 확인하고 재실행한다. 손상된 설치본은 실행을 종료하고 .ktb-runtime 폴더를 다른 이름으로 백업한 다음 다시 설치한다. 데이터는 data 아래에 별도로 저장된다.
+- 임베디드 Python을 실행할 수 없으면 Windows x64 및 Microsoft Visual C++ x64 런타임, 사내 프로그램 실행 정책을 확인한다. 조직 정책이 차단하는 경우 승인된 경로에서 실행한다.
+- 개발자가 별도 Python 환경을 쓰는 경우 requirements-lab.txt를 설치하고 python -m lab 명령을 쓴다. 배치 실행은 전용 런타임을 사용한다.
 
 ## 일별 자료
 
@@ -70,7 +71,7 @@ calendar 명령은 기존 JSON을 덮어쓰지 않는다. 현재 DB의 격리 �
 - holding과 risk의 JSON 필드명은 lab/portfolio.py의 동명 계산 함수 holding 및 exposure 인자와 일치한다. 담보와 비정형 현금흐름은 별도 대조한다.
 - markouts는 observed, source_event_at, session, code, firm, bid, ask를 담은 JSON 행 배열을 읽는다. 같은 세션의 연속된 1초 기록만 계산한다. v1 CSV를 이 입력으로 변환하지 않는다.
 
-검증은 가상환경에서 `python -m unittest lab.test_lab lab.test_acceptance lab.test_operations`와 `python -m lab.benchmark`를 사용한다.
+통합 검증은 `.\Start-Lab.bat test`로 수행한다. 별도 개발 환경에서는 `python -m lab.benchmark`를 사용한다.
 
 
 ### 합성 부분체결 재생

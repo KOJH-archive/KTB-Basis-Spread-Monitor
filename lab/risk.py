@@ -1,9 +1,9 @@
 from itertools import product
 import numpy as np
-from basis_engine import n, standard_price, forward_dirty, MULT
-from single_bond_hedge import bpv
-from curve_lab.models import bootstrap, cashflows
-from curve_lab.keyrisk import cash_krd
+from lab.engine.basis_engine import n, standard_price, forward_dirty, MULT
+from lab.engine.single_bond_hedge import bpv
+from lab.engine.models import bootstrap, cashflows
+from lab.engine.keyrisk import cash_krd
 
 
 def proxy_dv01(tenor, yield_pct):
