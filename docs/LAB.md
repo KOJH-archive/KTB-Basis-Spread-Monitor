@@ -3,8 +3,8 @@
 ## Windows x64 한 번에 실행하기
 
 1. GitHub에서 feature/ktb-quant-trading-lab-2.0 브랜치를 선택하고 Code → Download ZIP을 누른다. 쓰기 가능한 폴더에 ZIP을 완전히 푼다. Git을 사용하는 경우 [명세서](QUANT_LAB_2_SPEC.md)의 단일 clone 명령을 사용한다.
-2. **Start-Lab.bat**을 더블클릭한다. 첫 실행에만 인터넷이 필요하다. 설치 후 기본 브라우저에서 3초마다 갱신되는 합성 화면이 열린다. 콘솔에 출력된 monitor.html을 직접 열어도 된다. 종료는 Ctrl+C다.
-3. 새 실행마다 data 아래에 새 시연 폴더가 생긴다. demo, scenario, kit, preview의 출력은 기존 폴더와 겹치지 않게 지정한다. 실제 자료는 별도 --store를 쓴다.
+2. ECOS_API_KEY가 포함된 UTF-8 `.env` 또는 `.env.txt`를 Start-Lab.bat 옆에 두고 배치를 더블클릭한다. 첫 설치와 새 공공자료 수집에 인터넷이 필요하다. [자료원과 재실행 옵션](MARKET_DATA.md)을 확인한다.
+3. 기본 브라우저에서 일별 분석 결과가 열린다. data/auto/run-*/snapshot.html을 직접 열어도 된다. 설정이 없거나 show-demo를 실행한 경우에는 3초마다 갱신되는 합성 화면이 열린다. 시연은 Ctrl+C로 종료한다. demo, scenario, kit, preview의 출력은 새 경로로 지정한다. 실제 자료는 별도 --store를 쓴다.
 
 배치 파일은 Windows PowerShell 5.1에서 Setup-Lab.ps1을 통해 공식 Python 임베디드 배포본과 NumPy, openpyxl, et_xmlfile을 설치한다. 관리자 권한과 전역 PATH 변경은 필요 없다. Python 경로는 .ktb-runtime 내부의 잠금 파일 해시별 폴더다. 저장소에 포함한 [계산 엔진](../lab/engine/README.md)은 외부 저장소에 접근하지 않는다.
 

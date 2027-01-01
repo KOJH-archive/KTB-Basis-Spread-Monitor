@@ -2,13 +2,23 @@
 
 ## KTB Quant Trading Lab 2.0 시작하기
 
-Windows 10/11 x64에서 이 브랜치의 ZIP을 풀고 **Start-Lab.bat**을 더블클릭하세요. 첫 실행은 인터넷으로 Python과 필수 패키지를 프로젝트 안에 설치하고 기본 브라우저에서 합성 시연을 엽니다. 이후에는 설치본을 재사용합니다. 종료는 콘솔에서 Ctrl+C입니다.
+[공공데이터 수집과 선물 일봉·분봉 입력 안내](docs/MARKET_DATA.md) · [자료별 필수 항목](docs/DATA_REQUEST.md)
+
+Windows 10/11 x64에서 [이 브랜치의 ZIP](https://github.com/KOJH-archive/KTB-Basis-Spread-Monitor/archive/refs/heads/feature/ktb-quant-trading-lab-2.0.zip)을 풀고 다음 두 단계를 진행하세요.
+
+1. ECOS 인증키가 있는 UTF-8 `.env` 또는 `.env.txt` 파일을 **Start-Lab.bat 옆**에 둡니다. 한 단계 위 폴더도 인식합니다. 키 파일과 수집 자료는 로컬에만 보관하세요.
+2. **Start-Lab.bat**을 더블클릭합니다. Python과 필수 패키지를 프로젝트 안에 설치하고 전날까지의 공공자료를 받아 기본 브라우저에서 ECOS 일별 분석 화면을 엽니다. 최초 설치와 새 데이터 수집에는 인터넷이 필요합니다.
+
+실거래 주문은 차단됩니다. 이 화면은 일별 참고 자료이며 실시간 선물 시세가 아닙니다. 키 파일도 ECOS 환경변수도 없을 때만 합성 시연이 열립니다. 시연 종료는 Ctrl+C입니다.
 
 별도 연구 저장소, 시스템 Python, 관리자 권한은 필요하지 않습니다. 시연은 Excel 없이 실행됩니다. 실제 Excel·CheckExpert 관측은 아래의 기존 모니터를 사용하세요.
 
 | 배치 명령 | 동작 |
 |---|---|
-| `Start-Lab.bat` | 자동 설치 및 시연 화면 열기 |
+| `Start-Lab.bat` | 자동 설치, 설정 감지, 일별 자료 수집 및 화면 열기 |
+| `Start-Lab.bat auto --refresh` | 같은 날에도 재수집, ECOS 설정 필수 |
+| `Start-Lab.bat auto --no-browser` | 일별 분석 파일만 생성하고 경로 출력 |
+| `Start-Lab.bat show-demo` | 설정과 무관하게 합성 시연 실행 |
 | `Start-Lab.bat setup` | 설치와 버전 확인만 수행 |
 | `Start-Lab.bat test` | Python·C# 검사 및 Windows 모니터 빌드 |
 | `Start-Lab.bat scenario data\study01` | 7개 전략의 합성 비교 Excel 생성 |

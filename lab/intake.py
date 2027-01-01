@@ -9,6 +9,11 @@ from lab.engine.basis_engine import day,dt
 def kit(folder):
     folder.mkdir(parents=True,exist_ok=False)
     templates(folder)
+    from lab.sources import MINUTE, RELEASE, write_csv
+    write_csv(folder/"futures_1m.csv",MINUTE,[])
+    write_csv(folder/"availability.csv",RELEASE,[])
+    (folder/"kis.example.json").write_text(json.dumps(dict(ktb_verified=False,
+        product="3F",market="",code="",date="YYYY-MM-DD",hour="HHMMSS",custtype=""),indent=2))
     fields = ["date","code_3F","code_10F","known_at","session","open","close","session_known_at","version"]
     (folder/"calendar.csv").write_text(",".join(fields)+"\n","utf-8-sig")
     (folder/"calendar.example.json").write_text(json.dumps([

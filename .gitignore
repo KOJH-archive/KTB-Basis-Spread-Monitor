@@ -20,5 +20,13 @@ data/
 !templates/KTB_Example.xlsx
 !templates/daily.xlsx
 .env
+.env.*
+*.env
+*.env.*
+env.txt
+*.pem
+*.key
+credentials*.json
+secrets*.json
 .venv/
 .ktb-runtime/

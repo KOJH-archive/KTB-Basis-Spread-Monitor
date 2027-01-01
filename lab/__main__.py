@@ -8,11 +8,17 @@ from lab.daily import walk
 from lab.demo import demo
 
 parser = argparse.ArgumentParser()
-parser.add_argument("command",choices=["history","preview","scenario","watch","templates","import","daily","bars","demo","sync",
+parser.add_argument("command",choices=["fetch","minutes","history","preview","scenario","watch","templates","import","daily","bars","demo","sync",
                                       "audit","roll","evaluate","markouts","holding","risk","basis","kit","calendar","observe","slice"])
 parser.add_argument("path",type=Path)
 parser.add_argument("--store",type=Path,default=Path("data/local"))
 parser.add_argument("--kind")
+parser.add_argument("--config",type=Path)
+parser.add_argument("--env-file",type=Path)
+parser.add_argument("--availability",type=Path)
+parser.add_argument("--source")
+parser.add_argument("--start")
+parser.add_argument("--end")
 parser.add_argument("--cutoff")
 parser.add_argument("--date")
 parser.add_argument("--mapping",type=Path)
@@ -30,7 +36,13 @@ parser.add_argument("--rule",choices=["volume","oi","expiry"],default="expiry")
 parser.add_argument("--lead",type=int,default=3)
 args = parser.parse_args()
 p = args.path
-if args.command=="history":
+if args.command=="fetch":
+    from lab.sources import fetch,load_keys
+    if args.env_file:
+        load_keys(args.env_file)
+    info = fetch(args.kind,p,args.start,args.end,args.config,args.availability,args.source)
+    print(info["status"],p/"manifest.json")
+elif args.command=="history":
     from lab.monitor import history
     history(args.store,p,args.interval,1 if args.cycles is None else args.cycles)
     print(args.store/"snapshot.html")
@@ -79,7 +91,15 @@ else:
             except KeyboardInterrupt:
                 pass
             raise SystemExit(0)
-        if args.command=="sync":
+        if args.command=="minutes":
+            from lab.minutes import import_minutes
+            from datetime import datetime, timezone
+            if not args.config:
+                parser.error("--config calendar.json required")
+            result = import_minutes(db,p,json.loads(args.config.read_text("utf-8-sig")),
+                                    args.cutoff or datetime.now(timezone.utc))
+            dest = args.store/("minutes-"+result["sha256"]+".json")
+        elif args.command=="sync":
             from lab.journal import sync,summarize
             from datetime import datetime,timezone,date
             if not args.date:

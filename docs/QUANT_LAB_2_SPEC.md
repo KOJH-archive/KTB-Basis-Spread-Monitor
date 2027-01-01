@@ -28,7 +28,7 @@ Set-Location KTB-Basis-Spread-Monitor
 .\Start-Lab.bat
 ~~~
 
-Start-Lab.bat → Run-Lab.ps1 → Setup-Lab.ps1 → lab.launch 순서로 실행한다. 기본 시연은 첫 화면을 완전히 쓴 다음 브라우저를 한 번만 연다. 명령 인자를 주면 해당 CLI를 실행한다. 별도 저장소의 계산 함수 6개 모듈은 [lab/engine](../lab/engine/README.md)에 통합했다. 기존 독립 연구 앱 전체 및 그 테스트는 배포 대상에서 제외했다.
+Start-Lab.bat → Run-Lab.ps1 → Setup-Lab.ps1 → lab.auto 순서로 실행한다. [공공자료 설정](MARKET_DATA.md)이 있으면 일별 자료를 수집하고 분석 화면을 연다. 설정이 없을 때는 lab.launch 시연으로 진입한다. 명령 인자를 주면 해당 CLI를 실행한다. 별도 저장소의 계산 함수 6개 모듈은 [lab/engine](../lab/engine/README.md)에 통합했다. 기존 독립 연구 앱 전체 및 그 테스트는 배포 대상에서 제외했다.
 
 전용 런타임은 CPython 3.13.12 x64, NumPy 2.3.5, openpyxl 3.1.5, et_xmlfile 2.0.0이다. [배포 목록](../runtime-lock.json)에 다운로드 주소와 SHA-256을 고정했다. 설치 전 파일 검증과 임시 디렉터리 import 검사 후 런타임을 활성화한다. 첫 설치, 오프라인 캐시와 복구 절차는 [실행 매뉴얼](LAB.md)을 따른다.
 
